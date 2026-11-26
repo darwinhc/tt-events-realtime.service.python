@@ -1,0 +1,29 @@
+name: Demo Availability Check
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check API and database availability
+        run: |
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --retry 3 \
+            --retry-all-errors \
+            --retry-delay 10 \
+            --connect-timeout 15 \
+            --max-time 90 \
+            --output /dev/null \
+            --write-out "HTTP %{http_code} - %{time_total}s\n" \
+            https://tt-events-realtime-service-python.onrender.com/events
